@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MirPodrostkov Online Chat</title>
+<style>
+  body { font-family:'Segoe UI', Tahoma, Geneva, Verdana,sans-serif; display:flex; justify-content:center; align-items:center; height:100vh; background: linear-gradient(to right,#6dd5ed,#2193b0); margin:0; }
+  #chatContainer { display:flex; flex-direction:column; width:400px; height:600px; background:#ffffffee; border-radius:15px; box-shadow:0 10px 25px rgba(0,0,0,0.2); overflow:hidden; }
+  #chatHeader { background:#2193b0; color:white; padding:15px; text-align:center; font-weight:bold; font-size:18px; }
+  #messages { flex:1; padding:15px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; background:#f0f8ff; }
+  .message { max-width:80%; padding:10px 15px; border-radius:20px; word-wrap:break-word; }
+  #inputContainer { display:flex; border-top:1px solid #ccc; padding:10px; background:#ffffffee; }
+  #nickname { width:80px; padding:5px 10px; border-radius:15px; border:1px solid #ccc; margin-right:5px; outline:none; }
+  #messageInput { flex:1; padding:10px 15px; border-radius:25px; border:1px solid #ccc; outline:none; font-size:16px; }
+  #sendBtn { margin-left:10px; padding:0 20px; border:none; border-radius:25px; background:#2193b0; color:white; font-weight:bold; cursor:pointer; }
+  #sendBtn:hover { background:#176f8b; transform:scale(1.05); }
+</style>
+
+<!-- Firebase SDK v9+ -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+  import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+  // 🔹 Твой Firebase config
+  const firebaseConfig = {
+    apiKey: "AIzaSyCcL6Ko5ngrDc4sTuFTRtCYiFulH9syCkM",
+    authDomain: "mirpodrostkov0-4.firebaseapp.com",
+    databaseURL: "https://mirpodrostkov0-4-default-rtdb.firebaseio.com",
+    projectId: "mirpodrostkov0-4",
+    storageBucket: "mirpodrostkov0-4.appspot.com",
+    messagingSenderId: "309355668293",
+    appId: "1:309355668293:web:2aa88b9c36792955a1542c",
+    measurementId: "G-J2S9JRQSKG"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const messagesRef = ref(db, 'messages');
+
+  // DOM элементы
+  const messagesDiv = document.getElementById('messages');
+  const messageInput = document.getElementById('messageInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const nicknameInput = document.getElementById('nickname');
+
+  function addMessageToDOM(nick, text) {
+    const msgDiv = document.createElement('div');
+    msgDiv.classList.add('message');
+    msgDiv.style.alignSelf = (nick === nicknameInput.value ? 'flex-end' : 'flex-start');
+    msgDiv.style.background = (nick === nicknameInput.value ? '#d0f0ff' : '#ffd0d0');
+    msgDiv.textContent = nick + ": " + text;
+    messagesDiv.appendChild(msgDiv);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  }
+
+  // Получаем новые сообщения в реальном времени
+  onChildAdded(messagesRef, (snapshot) => {
+    const data = snapshot.val();
+    addMessageToDOM(data.nick, data.text);
+  });
+
+  function sendMessage() {
+    const nick = nicknameInput.value.trim() || 'Гость';
+    const text = messageInput.value.trim();
+    if (!text) return;
+    push(messagesRef, { nick, text });
+    messageInput.value = '';
+  }
+
+  sendBtn.addEventListener('click', sendMessage);
+  messageInput.addEventListener('keypress', e => { if (e.key === 'Enter') sendMessage(); });
+
+</script>
+</head>
+<body>
+<div id="chatContainer">
+  <div id="chatHeader">MirPodrostkov</div>
+  <div id="messages"></div>
+  <div id="inputContainer">
+    <input id="nickname" type="text" placeholder="Никнейм" />
+    <input id="messageInput" type="text" placeholder="Введите сообщение..." />
+    <button id="sendBtn">Отправить</button>
+  </div>
+</div>
+</body>
+</html>
