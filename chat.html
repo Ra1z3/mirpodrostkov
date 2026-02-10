@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MirPodrostkov</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex; justify-content: center; align-items: center;
+    height: 100vh;
+    background: linear-gradient(to right, #6dd5ed, #2193b0);
+  }
+
+  #chatContainer {
+    display: flex;
+    flex-direction: column;
+    width: 400px;
+    height: 600px;
+    background: #ffffffee;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    overflow: hidden;
+  }
+
+  #chatHeader {
+    background: #2193b0;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 18px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  }
+
+  #messages {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #f0f8ff;
+  }
+
+  .message {
+    max-width: 80%;
+    padding: 10px 15px;
+    border-radius: 20px;
+    word-wrap: break-word;
+    transition: all 0.2s;
+  }
+
+  .message:hover { transform: scale(1.02); }
+
+  /* Цвета пользователей */
+  .user-Nikita { background: #d0f0ff; align-self: flex-start; }
+  .user-Friend1 { background: #ffd0d0; align-self: flex-end; }
+  .user-Friend2 { background: #d0ffd8; align-self: flex-end; }
+
+  #inputContainer {
+    display: flex;
+    border-top: 1px solid #ccc;
+    padding: 10px;
+    background: #ffffffee;
+  }
+
+  #usernameSelect {
+    margin-right: 5px;
+    border-radius: 25px;
+    border: 1px solid #ccc;
+    padding: 8px;
+    font-size: 14px;
+    outline: none;
+  }
+
+  #messageInput {
+    flex: 1;
+    padding: 10px 15px;
+    border: 1px solid #ccc;
+    border-radius: 25px;
+    outline: none;
+    font-size: 16px;
+  }
+
+  #messageInput:focus {
+    border-color: #2193b0;
+    box-shadow: 0 0 5px rgba(33,147,176,0.5);
+  }
+
+  #sendBtn {
+    margin-left: 10px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 25px;
+    background: #2193b0;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  #sendBtn:hover {
+    background: #176f8b;
+    transform: scale(1.05);
+  }
+</style>
+</head>
+<body>
+
+<div id="chatContainer">
+  <div id="chatHeader">MirPodrostkov</div>
+  <div id="messages"></div>
+  <div id="inputContainer">
+    <select id="usernameSelect">
+      <option value="Nikita">Nikita</option>
+      <option value="Friend1">Друг 1</option>
+      <option value="Friend2">Друг 2</option>
+    </select>
+    <input id="messageInput" type="text" placeholder="Введите сообщение..." />
+    <button id="sendBtn">Отправить</button>
+  </div>
+</div>
+
+<script>
+  const messagesDiv = document.getElementById('messages');
+  const messageInput = document.getElementById('messageInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const usernameSelect = document.getElementById('usernameSelect');
+
+  function addMessage(username, text) {
+    if (!text.trim()) return;
+    const msgDiv = document.createElement('div');
+    msgDiv.classList.add('message');
+    msgDiv.classList.add('user-' + username);
+    msgDiv.textContent = username + ": " + text;
+    messagesDiv.appendChild(msgDiv);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  }
+
+  sendBtn.addEventListener('click', () => {
+    addMessage(usernameSelect.value, messageInput.value);
+    messageInput.value = '';
+    messageInput.focus();
+  });
+
+  messageInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      addMessage(usernameSelect.value, messageInput.value);
+      messageInput.value = '';
+    }
+  });
+</script>
+
+</body>
+</html>
